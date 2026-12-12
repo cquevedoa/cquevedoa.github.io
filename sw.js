@@ -1,8 +1,20 @@
-const CACHE = 'cq-v5';
+const CACHE = 'cq-v6';
 const SHELL = [
-  './', 'index.html', 'css/styles.css', 'js/main.js', 'manifest.webmanifest',
-  'fonts/ocraext.woff2', 'img/me.webp', 'img/huella.webp', 'img/icon.svg',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+  './',
+  'index.html',
+  'css/styles.css',
+  'js/main.js',
+  'js/audio.js',
+  'js/scene/textures.js',
+  'js/scene/room.js',
+  'js/scene/character.js',
+  'js/scene/rubiks.js',
+  'manifest.webmanifest',
+  'fonts/ocraext.woff2',
+  'img/icon.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {
@@ -21,7 +33,6 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  // Páginas: red primero (contenido fresco), caché si no hay conexión
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(res => {
@@ -33,7 +44,6 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Recursos estáticos: caché primero y se actualiza en segundo plano
   e.respondWith(
     caches.match(req).then(hit => {
       const net = fetch(req).then(res => {
