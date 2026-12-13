@@ -104,34 +104,18 @@ a {
   left: 0;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px;
-  margin-left: -13px;
-  margin-top: -13px;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin-left: -16px;
+  margin-top: -16px;
   background: transparent;
   border: 0;
+  border-radius: 50%;
   cursor: pointer;
   pointer-events: auto;
   will-change: transform;
-}
-
-.hotspot.align-left {
-  flex-direction: row-reverse;
-  margin-left: 0;
-  left: 0;
-}
-
-.hotspot.align-left .hotspot-dot {
-  margin-left: 0;
-  margin-right: -13px;
-}
-
-.hotspot.align-left .hotspot-tag {
-  margin-right: 0;
-}
-
-.hotspot.align-left {
-  translate: -100% 0;
 }
 
 .hotspots-layer.is-dimmed .hotspot {
@@ -170,10 +154,13 @@ a {
 }
 
 .hotspot-tag {
-  padding: 5px 10px;
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(9, 19, 36, 0.82);
-  border: 1px solid var(--border-amber);
+  background: rgba(9, 19, 36, 0.92);
+  border: 1px solid rgba(90, 162, 255, 0.72);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-size: 12px;
@@ -181,23 +168,33 @@ a {
   letter-spacing: 0.02em;
   white-space: nowrap;
   color: var(--text-main);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-  opacity: 0.92;
-  transform: translateX(0);
-  transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-6px, -50%);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+.hotspot.align-left .hotspot-tag {
+  left: auto;
+  right: calc(100% + 4px);
+  transform: translate(6px, -50%);
 }
 
 .hotspot:hover .hotspot-dot,
+.hotspot:focus-visible .hotspot-dot,
 .hotspot.is-hovered .hotspot-dot {
   transform: scale(1.22);
   background: var(--brand);
 }
 
 .hotspot:hover .hotspot-tag,
+.hotspot:focus-visible .hotspot-tag,
 .hotspot.is-hovered .hotspot-tag {
-  border-color: rgba(90, 162, 255, 0.8);
-  background: rgba(11, 28, 52, 0.95);
-  transform: translateX(3px);
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
 }
 
 /* ============================================================================
