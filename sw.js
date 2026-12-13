@@ -1,4 +1,4 @@
-const CACHE = 'cq-v8';
+const CACHE = 'cq-v9';
 const SHELL = [
   './',
   'index.html',
@@ -7,7 +7,7 @@ const SHELL = [
   'js/audio.js',
   'js/scene/textures.js',
   'js/scene/room.js',
-  'js/scene/character.js',
+  'js/scene/objects.js',
   'js/scene/rubiks.js',
   'manifest.webmanifest',
   'fonts/ocraext.woff2',

@@ -1,8 +1,12 @@
 # Carlos Quevedo
 
-Portfolio personal presentado como una habitación 3D interactiva. Seleccioná los objetos de la
-escena o los accesos inferiores para ver información profesional, servicios, skills, una guía para
-preparar consultas técnicas y opciones de contacto.
+Portfolio personal presentado como una habitación 3D interactiva a pantalla completa con un objeto
+3D rotativo protagónico por sección:
+
+- **Sobre mí**: notebook plateada abierta con la marca `CQ` en la tapa, rotable 360°.
+- **Skills**: cubo de Rubik 3D interactivo con lista de competencias técnicas.
+- **Servicios**: mochila táctica negra MOLLE rotable 360° con los servicios técnicos ofrecidos.
+- **Contacto**: smartphone 3D interactivo con accesos a LinkedIn y al formulario de contacto por email.
 
 La página usa módulos ES y Three.js desde un import map, por lo que debe servirse por HTTP o HTTPS.
 

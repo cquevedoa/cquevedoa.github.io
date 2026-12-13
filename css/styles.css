@@ -8,7 +8,7 @@
   color-scheme: dark;
   --navy-deep: #0b182b;
   --navy-panel: rgba(11, 23, 42, 0.80);
-  --navy-panel-strong: rgba(10, 21, 38, 0.90);
+  --navy-panel-strong: rgba(10, 21, 38, 0.88);
   --border-amber: rgba(229, 160, 56, 0.30);
   --border-soft: rgba(255, 255, 255, 0.12);
   --text-main: #eef3fa;
@@ -79,122 +79,12 @@ a {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: manipulation;
+  touch-action: none;
+  cursor: grab;
 }
 
-/* ============================================================================
-   HOTSPOTS PROYECTADOS EN LA ESCENA 3D
-   ============================================================================ */
-.hotspots-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  transition: opacity 0.28s ease;
-}
-
-.hotspots-layer.is-dimmed {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.hotspot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  margin-left: -16px;
-  margin-top: -16px;
-  background: transparent;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  pointer-events: auto;
-  will-change: transform;
-}
-
-.hotspots-layer.is-dimmed .hotspot {
-  pointer-events: none;
-}
-
-.hotspot-dot {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--amber);
-  border: 2px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 0 14px rgba(229, 160, 56, 0.85), 0 2px 8px rgba(0, 0, 0, 0.5);
-  transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.hotspot-dot::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(229, 160, 56, 0.72);
-  animation: pulse-ring 2.2s ease-out infinite;
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.8);
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(1.85);
-    opacity: 0;
-  }
-}
-
-.hotspot-tag {
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 4px);
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(9, 19, 36, 0.92);
-  border: 1px solid rgba(90, 162, 255, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  color: var(--text-main);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate(-6px, -50%);
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
-}
-
-.hotspot.align-left .hotspot-tag {
-  left: auto;
-  right: calc(100% + 4px);
-  transform: translate(6px, -50%);
-}
-
-.hotspot:hover .hotspot-dot,
-.hotspot:focus-visible .hotspot-dot,
-.hotspot.is-hovered .hotspot-dot {
-  transform: scale(1.22);
-  background: var(--brand);
-}
-
-.hotspot:hover .hotspot-tag,
-.hotspot:focus-visible .hotspot-tag,
-.hotspot.is-hovered .hotspot-tag {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(0, -50%);
+#scene-wrap canvas.is-grabbing {
+  cursor: grabbing !important;
 }
 
 /* ============================================================================
@@ -290,16 +180,11 @@ a {
   padding: 0 15px;
 }
 
-.hud-chip[hidden] {
-  display: none;
-}
-
 .hud-icon-btn {
   width: 40px;
   padding: 0;
 }
 
-.hud-chip svg,
 .hud-icon-btn svg {
   width: 18px;
   height: 18px;
@@ -334,7 +219,7 @@ a {
 }
 
 /* ============================================================================
-   PISTA SUTIL CENTRAL
+   PISTA DISCRETA DE INTERACCIÓN
    ============================================================================ */
 .room-hint {
   position: fixed;
@@ -344,31 +229,26 @@ a {
   z-index: 6;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(8, 17, 32, 0.68);
+  background: rgba(8, 17, 32, 0.72);
   border: 1px solid rgba(229, 160, 56, 0.24);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-size: 12px;
-  color: rgba(232, 239, 249, 0.86);
+  color: rgba(232, 239, 249, 0.88);
   pointer-events: none;
   white-space: nowrap;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.room-hint.is-hidden {
-  opacity: 0;
-  transform: translate(-50%, 6px);
 }
 
 /* ============================================================================
-   PANEL DE DETALLE INTERACTIVO (DERECHA EN DESKTOP, SHEET EN MÓVIL)
+   PANEL LATERAL DE DETALLE (DERECHA EN DESKTOP, SHEET EN MÓVIL)
    ============================================================================ */
 .detail-panel {
   position: fixed;
-  top: calc(74px + var(--safe-t));
-  right: calc(18px + var(--safe-r));
-  bottom: calc(96px + var(--safe-b));
-  width: min(400px, calc(100vw - 36px));
+  top: 50%;
+  right: calc(20px + var(--safe-r));
+  transform: translateY(-50%);
+  width: min(410px, calc(100vw - 40px));
+  max-height: calc(100dvh - 178px - var(--safe-t) - var(--safe-b));
   z-index: 14;
   display: flex;
   flex-direction: column;
@@ -377,60 +257,29 @@ a {
   border-radius: 22px;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.56);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.52);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 24px 22px 22px;
-  animation: panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 24px 22px;
 }
 
-.detail-panel[hidden] {
+.detail-card {
+  animation: card-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.detail-card[hidden] {
   display: none;
 }
 
-@keyframes panel-in {
+@keyframes card-in {
   from {
     opacity: 0;
-    transform: translateX(18px) scale(0.98);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: none;
   }
-}
-
-.panel-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--border-soft);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-muted);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.panel-close:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-}
-
-.panel-close svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.detail-card[hidden] {
-  display: none;
 }
 
 .card-eyebrow {
@@ -443,7 +292,6 @@ a {
   text-transform: uppercase;
   color: var(--amber);
   margin-bottom: 10px;
-  padding-right: 36px;
 }
 
 .eyebrow-dot {
@@ -484,10 +332,6 @@ a {
   color: var(--text-muted);
 }
 
-.card-body strong {
-  color: var(--brand);
-}
-
 .meta-grid {
   display: grid;
   gap: 10px;
@@ -513,6 +357,11 @@ a {
   color: var(--text-main);
 }
 
+.card-cta-col {
+  display: grid;
+  gap: 10px;
+}
+
 .card-cta-row {
   display: flex;
   gap: 10px;
@@ -522,7 +371,7 @@ a {
 .btn-secondary {
   flex: 1;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: 12px;
   font-size: 13.5px;
   font-weight: 600;
@@ -560,44 +409,7 @@ a {
   border-color: var(--border-amber);
 }
 
-/* Controles de la guía de consulta */
-.control-block {
-  margin-bottom: 16px;
-}
-
-.seg-group {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  padding: 4px;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
-.seg-btn {
-  min-height: 36px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.seg-btn:hover {
-  color: #ffffff;
-}
-
-.seg-btn.is-active {
-  background: rgba(229, 160, 56, 0.2);
-  border-color: rgba(229, 160, 56, 0.55);
-  color: #ffd992;
-}
-
-/* Skills y servicios */
+/* Listas de Skills y Servicios */
 .detail-list {
   list-style: none;
   margin: 0;
@@ -627,11 +439,176 @@ a {
   color: var(--text-muted);
 }
 
-/* Contacto: formulario + LinkedIn */
+/* Controles interactivos del cubo de Rubik en Skills */
+.rubik-panel-box {
+  margin-top: 16px;
+  padding: 13px;
+  border-radius: 14px;
+  background: rgba(229, 160, 56, 0.08);
+  border: 1px solid rgba(229, 160, 56, 0.24);
+}
+
+.rubik-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.rubik-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--amber);
+}
+
+.rubik-status {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  color: #ffe0a3;
+}
+
+.rubik-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.rubik-controls .btn-primary,
+.rubik-controls .btn-secondary {
+  min-height: 38px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+
+/* Contacto: botones LinkedIn + Mail + formulario desplegable */
+.contact-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.contact-tile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+
+.contact-tile:hover {
+  border-color: var(--border-amber);
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+.contact-tile-mail.is-active {
+  border-color: rgba(90, 162, 255, 0.8);
+  background: rgba(0, 95, 191, 0.24);
+}
+
+.tile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.tile-icon-li {
+  background: rgba(229, 160, 56, 0.18);
+  color: var(--amber);
+}
+
+.tile-icon-li svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.tile-icon-mail {
+  background: rgba(90, 162, 255, 0.2);
+  color: var(--brand);
+}
+
+.tile-icon-mail svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tile-copy {
+  min-width: 0;
+}
+
+.tile-copy strong {
+  display: block;
+  font-size: 13.5px;
+  color: #ffffff;
+}
+
+.tile-copy small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.contact-form-wrap {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  animation: card-in 0.2s ease;
+}
+
+.contact-form-wrap[hidden] {
+  display: none;
+}
+
+.form-wrap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--brand);
+}
+
+.form-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+
+.form-close-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
 .form {
   display: grid;
-  gap: 11px;
-  margin-bottom: 14px;
+  gap: 10px;
 }
 
 .field {
@@ -648,7 +625,7 @@ a {
 .field input,
 .field textarea {
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border-radius: 11px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(4, 11, 22, 0.72);
@@ -660,7 +637,7 @@ a {
 
 .field textarea {
   resize: vertical;
-  min-height: 90px;
+  min-height: 80px;
 }
 
 .field input:focus,
@@ -718,61 +695,6 @@ a {
   color: var(--error);
 }
 
-.linkedin-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 13px;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.linkedin-card:hover {
-  border-color: rgba(90, 162, 255, 0.6);
-  background: rgba(0, 95, 191, 0.16);
-}
-
-.li-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: rgba(90, 162, 255, 0.16);
-  color: var(--brand);
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-
-.li-icon svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-}
-
-.li-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.li-text strong {
-  display: block;
-  font-size: 13.5px;
-  color: #ffffff;
-}
-
-.li-text small {
-  display: block;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.li-arrow {
-  color: var(--amber);
-  font-weight: 700;
-}
-
 /* ============================================================================
    DOCK INFERIOR FLOTANTE
    ============================================================================ */
@@ -807,12 +729,12 @@ a {
   align-items: center;
   gap: 7px;
   height: 38px;
-  padding: 0 13px;
+  padding: 0 15px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -868,7 +790,7 @@ a {
 /* ============================================================================
    ADAPTACIÓN RESPONSIVA (TABLET Y MÓVIL)
    ============================================================================ */
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .brand-copy p {
     display: none;
   }
@@ -886,9 +808,8 @@ a {
     font-size: 12.5px;
   }
 
-  .hotspot-tag {
-    font-size: 11px;
-    padding: 4px 8px;
+  .room-hint {
+    display: none;
   }
 
   .detail-panel {
@@ -896,59 +817,34 @@ a {
     left: calc(10px + var(--safe-l));
     right: calc(10px + var(--safe-r));
     bottom: calc(84px + var(--safe-b));
+    transform: none;
     width: auto;
-    max-height: 54dvh;
+    max-height: 44dvh;
     border-radius: 20px;
-    padding: 20px 18px 18px;
-    animation: sheet-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @keyframes sheet-in {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
+    padding: 18px 16px;
   }
 
   .dock-btn {
-    padding: 0 10px;
-    font-size: 11.5px;
+    padding: 0 11px;
+    font-size: 12px;
     gap: 5px;
   }
 }
 
-@media (max-width: 520px) {
-  .dock-btn span {
-    display: none;
+@media (max-width: 460px) {
+  .contact-actions-grid {
+    grid-template-columns: 1fr;
   }
 
   .dock-btn {
-    width: 44px;
-    height: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .dock-btn svg {
-    width: 19px;
-    height: 19px;
-  }
-
-  .room-hint {
-    font-size: 11px;
-    bottom: calc(82px + var(--safe-b));
+    padding: 0 9px;
+    font-size: 11.5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hotspot-dot::after {
-    animation: none;
-  }
-  .detail-panel {
+  .detail-card,
+  .contact-form-wrap {
     animation: none;
   }
 }
