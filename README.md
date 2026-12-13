@@ -1,37 +1,17 @@
-## Welcome to GitHub Pages
+# Carlos Quevedo
 
-You can use the [editor on GitHub](https://github.com/cquevedoa/cquevedoa.github.io/edit/main/README.md) to maintain and preview the content for your website in Markdown files.
+Portfolio personal presentado como una habitación 3D interactiva. Seleccioná los objetos de la
+escena o los accesos inferiores para ver información profesional, servicios, skills, una guía para
+preparar consultas técnicas y opciones de contacto.
 
-Whenever you commit to this repository, GitHub Pages will run [Jekyll](https://jekyllrb.com/) to rebuild the pages in your site, from the content in your Markdown files.
+La página usa módulos ES y Three.js desde un import map, por lo que debe servirse por HTTP o HTTPS.
 
-### Markdown
+## Desarrollo local
 
-Markdown is a lightweight and easy-to-use syntax for styling your writing. It includes conventions for
+Desde la raíz del proyecto:
 
-```markdown
-Syntax highlighted code block
-
-# Header 1
-## Header 2
-### Header 3
-
-- Bulleted
-- List
-
-1. Numbered
-2. List
-
-**Bold** and _Italic_ and `Code` text
-
-[Link](url) and ![Image](src)
+```sh
+python3 -m http.server 8000
 ```
 
-For more details see [GitHub Flavored Markdown](https://guides.github.com/features/mastering-markdown/).
-
-### Jekyll Themes
-
-Your Pages site will use the layout and styles from the Jekyll theme you have selected in your [repository settings](https://github.com/cquevedoa/cquevedoa.github.io/settings). The name of this theme is saved in the Jekyll `_config.yml` configuration file.
-
-### Support or Contact
-
-Having trouble with Pages? Check out our [documentation](https://docs.github.com/categories/github-pages-basics/) or [contact support](https://github.com/contact) and we’ll help you sort it out.
+Abrí `http://localhost:8000`. El service worker se registra en localhost y en el dominio publicado.

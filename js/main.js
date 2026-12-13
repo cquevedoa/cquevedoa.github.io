@@ -40,11 +40,11 @@ const audio = createAmbientAudio();
 
 const INTERACTIVE_IDS = ['notebook', 'headphones', 'backpack', 'rubiks', 'smartphone'];
 const ITEM_LABELS = {
-  notebook: 'Notebook CQ',
-  headphones: 'Auriculares',
-  backpack: 'Mochila táctica',
-  rubiks: 'Cubo de Rubik',
-  smartphone: 'Smartphone',
+  notebook: 'Sobre mí',
+  headphones: 'Skills',
+  backpack: 'Servicios',
+  rubiks: 'Guía de consulta',
+  smartphone: 'Contacto',
 };
 
 // ============================================================================
@@ -193,12 +193,6 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 
   const hitId = pickInteractiveId(e.clientX, e.clientY);
   if (hitId) {
-    if (hitId === 'rubiks' && activeFocus === 'rubiks') {
-      // Si ya estamos enfocados en el cubo de Rubik, cada clic gira una cara en vivo
-      rubiks.twistRandom(0.28);
-      audio.playClick(660);
-      return;
-    }
     focusItem(hitId);
   } else if (activeFocus) {
     // Clic fuera en el fondo de la habitación regresa a la vista general
@@ -316,19 +310,11 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ============================================================================
-// CONTROLES ESPECÍFICOS DE AURICULARES (AUDIO AMBIENTAL + LED RGB)
+// AUDIO AMBIENTAL
 // ============================================================================
-const audioModeBtns = [...document.querySelectorAll('[data-audio-mode]')];
-const ledBtns = [...document.querySelectorAll('[data-led-color]')];
-
 function syncAudioUI() {
   const mode = audio.getMode();
   const isOn = mode !== 'off';
-  audioModeBtns.forEach((b) => {
-    const active = b.dataset.audioMode === mode;
-    b.classList.toggle('is-active', active);
-    b.setAttribute('aria-pressed', String(active));
-  });
   if (soundQuickBtn) {
     soundQuickBtn.classList.toggle('is-active', isOn);
     soundQuickBtn.setAttribute('aria-pressed', String(isOn));
@@ -336,62 +322,35 @@ function syncAudioUI() {
   }
 }
 
-audioModeBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    audio.setMode(btn.dataset.audioMode);
-    syncAudioUI();
-  });
-});
-
 soundQuickBtn?.addEventListener('click', () => {
   audio.toggle();
   syncAudioUI();
 });
 
-ledBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const hex = btn.dataset.ledColor;
-    character.setRgbColor(hex);
-    ledBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-    audio.playClick(720);
-  });
-});
 syncAudioUI();
 
 // ============================================================================
-// CONTROLES ESPECÍFICOS DEL CUBO DE RUBIK 3D
+// GUÍA INTERACTIVA PARA PREPARAR UNA CONSULTA
 // ============================================================================
-const rubikTwistBtn = document.getElementById('rubik-twist-btn');
-const rubikScrambleBtn = document.getElementById('rubik-scramble-btn');
-const rubikSolveBtn = document.getElementById('rubik-solve-btn');
-const rubikStatusEl = document.getElementById('rubik-status');
+const diagnosticButtons = [...document.querySelectorAll('[data-diagnostic]')];
+const diagnosticGuidance = document.getElementById('diagnostic-guidance');
+const diagnosticGuidanceByTopic = {
+  access: 'Indicá el equipo o sistema, qué falla y desde cuándo ocurre.',
+  security: 'Señalá qué equipo está afectado, cuándo ocurre y cualquier indicador o mensaje visible.',
+  support: 'Contá qué sistema usás, qué error aparece, cuándo empezó y qué pasos ya probaste.',
+};
 
-rubiks.setOnStateChange(({ scrambledMoves, isBusy }) => {
-  if (rubikStatusEl) {
-    if (isBusy) {
-      rubikStatusEl.textContent = 'Rotando capa…';
-    } else if (scrambledMoves === 0) {
-      rubikStatusEl.textContent = 'Estado: Resuelto';
-    } else {
-      rubikStatusEl.textContent = `Estado: ${scrambledMoves} ${scrambledMoves === 1 ? 'movimiento' : 'movimientos'} aplicados`;
-    }
-  }
-  if (rubikSolveBtn) {
-    rubikSolveBtn.disabled = scrambledMoves === 0 && !isBusy;
-  }
-});
-
-rubikTwistBtn?.addEventListener('click', () => {
-  rubiks.twistRandom(0.26);
-  audio.playClick(640);
-});
-rubikScrambleBtn?.addEventListener('click', () => {
-  rubiks.scramble(7);
-  audio.playClick(520);
-});
-rubikSolveBtn?.addEventListener('click', () => {
-  rubiks.solve();
-  audio.playClick(780);
+diagnosticButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    const topic = button.dataset.diagnostic;
+    diagnosticButtons.forEach((option) => {
+      const isActive = option === button;
+      option.classList.toggle('is-active', isActive);
+      option.setAttribute('aria-pressed', String(isActive));
+    });
+    diagnosticGuidance.textContent = diagnosticGuidanceByTopic[topic];
+    audio.playClick(720);
+  });
 });
 
 // ============================================================================

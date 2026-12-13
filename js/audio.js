@@ -1,6 +1,6 @@
 /**
  * Sintetizador ambiental procedural con Web Audio API (sin archivos externos).
- * Se activa únicamente por acción explícita del usuario desde los auriculares o el botón de audio.
+ * Se activa únicamente por acción explícita del usuario desde el botón de audio.
  */
 export function createAmbientAudio() {
   let ctx = null;

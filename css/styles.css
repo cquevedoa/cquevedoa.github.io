@@ -563,17 +563,9 @@ a {
   border-color: var(--border-amber);
 }
 
-/* Auriculares: audio & LED */
+/* Controles de la guía de consulta */
 .control-block {
   margin-bottom: 16px;
-}
-
-.control-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: #cdd9ea;
-  margin-bottom: 8px;
 }
 
 .seg-group {
@@ -608,33 +600,8 @@ a {
   color: #ffd992;
 }
 
-.swatch-row {
-  display: flex;
-  gap: 10px;
-}
-
-.led-swatch {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  background: var(--sw);
-  cursor: pointer;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--sw) 50%, transparent);
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.led-swatch:hover {
-  transform: scale(1.08);
-}
-
-.led-swatch.is-active {
-  border-color: #ffffff;
-  transform: scale(1.1);
-}
-
-/* Mochila: lista de equipamiento */
-.kit-list {
+/* Skills y servicios */
+.detail-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -642,46 +609,28 @@ a {
   gap: 10px;
 }
 
-.kit-list li {
+.detail-list li {
   padding: 12px 14px;
   border-radius: 13px;
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.kit-list strong {
+.detail-list strong {
   display: block;
   font-size: 13.5px;
   color: #ffffff;
   margin-bottom: 3px;
 }
 
-.kit-list span {
+.detail-list span {
   display: block;
   font-size: 12.5px;
   line-height: 1.48;
   color: var(--text-muted);
 }
 
-/* Cubo de Rubik */
-.rubik-status {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 11px;
-  background: rgba(229, 160, 56, 0.12);
-  border: 1px solid rgba(229, 160, 56, 0.28);
-  font-family: var(--font-display);
-  font-size: 12px;
-  color: #ffd992;
-}
-
-.rubik-controls {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-/* Smartphone: formulario de contacto + LinkedIn */
+/* Contacto: formulario + LinkedIn */
 .form {
   display: grid;
   gap: 11px;

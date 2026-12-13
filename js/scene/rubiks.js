@@ -249,8 +249,7 @@ export function createRubiksCube(scene, plinthTopCenter) {
     return container.getWorldPosition(out);
   }
 
-  // Dejarlo con 2 giros iniciales sutiles para que se note dinámico y listo para resolver/mezclar
-  // (en el arranque se ve casi armado y colorido; el usuario puede mezclar o resolver)
+  // Mantener el cubo como ancla visual de la guía de consulta.
   return {
     root: container,
     twistRandom,

@@ -1,4 +1,4 @@
-const CACHE = 'cq-v6';
+const CACHE = 'cq-v7';
 const SHELL = [
   './',
   'index.html',

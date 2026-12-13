@@ -403,7 +403,7 @@ export function createRoom(scene, maxAnisotropy = 8) {
   leftMesh.receiveShadow = true;
   roomGroup.add(leftMesh);
 
-  // Umbral y pasillo interior con madera cálida oscura (fiel a la referencia y cozy-room-3d)
+  // Umbral y pasillo interior con madera cálida oscura
   const thresholdX0 = -HW - T - HALL_D;
   const thresholdX1 = -HW + 0.002;
   const woodFloor = new THREE.Mesh(

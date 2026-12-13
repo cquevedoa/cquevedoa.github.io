@@ -965,7 +965,7 @@ export function createCharacter(scene, maxAnisotropy = 8) {
 
   // --- SMARTPHONE EN LA MANO IZQUIERDA (UI NITIDA SIN REFLEJO QUEMADO) ---
   const smartphoneGroup = new THREE.Group();
-  smartphoneGroup.name = 'Smartphone';
+  smartphoneGroup.name = 'Contacto';
   smartphoneGroup.position.set(-0.004, -0.026, 0.046);
   smartphoneGroup.rotation.set(0.76, -0.14, 0.06);
   leftHand.add(smartphoneGroup);
@@ -1005,11 +1005,6 @@ export function createCharacter(scene, maxAnisotropy = 8) {
     headLookX: 0,
     headLookY: 0,
   };
-
-  function setRgbColor(hex) {
-    headphoneRgbMat.color.set(hex);
-    headphoneRgbMat.emissive.set(hex);
-  }
 
   function setFocusMode(focusId, immediate = false) {
     // Giro -2.58 rad (-148°) para mostrar de frente 3/4 la mochila táctica MOLLE hacia la cámara
@@ -1115,7 +1110,6 @@ export function createCharacter(scene, maxAnisotropy = 8) {
       notebook: notebookGroup,
       smartphone: smartphoneGroup,
     },
-    setRgbColor,
     setFocusMode,
     setHoverItem,
     getAnchorWorldPosition,
