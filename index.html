@@ -23,7 +23,7 @@
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preload" href="fonts/ocraext.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=10">
   <script type="importmap">
     {
       "imports": {
@@ -66,11 +66,14 @@
 
   <!-- Indicación discreta de interacción sobre el objeto 3D activo -->
   <div id="room-hint" class="room-hint" aria-hidden="true">
-    Arrastrá para rotar la notebook 360° y ver el logo CQ en la tapa
+    Arrastrá para rotar la notebook · Tocá la notebook o el menú para ver detalles
   </div>
 
-  <!-- Panel lateral de contenido (siempre sincronizado con el objeto 3D en escena) -->
-  <aside id="detail-panel" class="detail-panel" aria-live="polite">
+  <!-- Panel lateral de contenido (cerrado al iniciar; se abre al interactuar) -->
+  <aside id="detail-panel" class="detail-panel" aria-live="polite" hidden>
+    <button id="close-panel-btn" class="panel-close" type="button" aria-label="Cerrar panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
     <!-- 1. SOBRE MÍ (NOTEBOOK ABIERTA CON LOGO CQ) -->
     <section class="detail-card" data-card="about" aria-labelledby="h-about">
       <div class="card-eyebrow">
@@ -228,7 +231,7 @@
   <!-- Menú inferior flotante (4 secciones) -->
   <footer class="hud-bottom">
     <nav class="dock" aria-label="Secciones del portfolio">
-      <button type="button" class="dock-btn is-active" data-section="about" aria-pressed="true">
+      <button type="button" class="dock-btn" data-section="about" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
         <span>Sobre mí</span>
       </button>
@@ -256,6 +259,6 @@
     </div>
   </noscript>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=10"></script>
 </body>
 </html>

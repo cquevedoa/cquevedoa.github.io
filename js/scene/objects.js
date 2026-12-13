@@ -6,7 +6,7 @@ import {
   createPhoneBaseScreenTexture,
   createPhoneButtonTexture,
   createFabricTexture,
-} from './textures.js';
+} from './textures.js?v=10';
 
 function makeRoundedBox(w, h, d, r = 0.015, segs = 3) {
   const shape = new THREE.Shape();

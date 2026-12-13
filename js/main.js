@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { createRoom } from './scene/room.js';
+import { createRoom } from './scene/room.js?v=10';
 import {
   createOpenNotebook,
   createTacticalBackpack,
   createInteractiveSmartphone,
-} from './scene/objects.js';
-import { createRubiksCube } from './scene/rubiks.js';
-import { createAmbientAudio } from './audio.js';
+} from './scene/objects.js?v=10';
+import { createRubiksCube } from './scene/rubiks.js?v=10';
+import { createAmbientAudio } from './audio.js?v=10';
 
 const LINKEDIN_URL = 'https://bit.ly/cquevedoa-in';
 
@@ -68,7 +68,7 @@ const floorShadow = new THREE.Mesh(
   })
 );
 floorShadow.rotation.x = -Math.PI * 0.5;
-floorShadow.position.set(-0.08, 0.004, 0.24);
+floorShadow.position.set(0, 0.004, 0.26);
 scene.add(floorShadow);
 
 const notebookObj = createOpenNotebook(maxAnisotropy);
@@ -81,22 +81,26 @@ const SECTION_ITEMS = {
   about: {
     obj: notebookObj,
     scale: 1.0,
-    hint: 'Arrastrá para rotar la notebook 360° y ver el logo CQ en la tapa',
+    hintClosed: 'Arrastrá para rotar la notebook · Tocá la notebook o el menú para ver detalles',
+    hintOpen: 'Arrastrá para rotar la notebook 360° y ver el logo CQ en la tapa',
   },
   skills: {
     obj: rubiksObj,
     scale: 1.0,
-    hint: 'Arrastrá para rotar el cubo · Clic sobre el cubo para girar una capa',
+    hintClosed: 'Arrastrá para rotar el cubo · Tocá el cubo para girar una capa',
+    hintOpen: 'Arrastrá para rotar el cubo · Clic sobre el cubo para girar una capa',
   },
   services: {
     obj: backpackObj,
     scale: 1.0,
-    hint: 'Arrastrá para rotar la mochila táctica 360°',
+    hintClosed: 'Arrastrá para rotar la mochila · Tocá la mochila o el menú para ver servicios',
+    hintOpen: 'Arrastrá para rotar la mochila táctica 360°',
   },
   contact: {
     obj: phoneObj,
     scale: 1.0,
-    hint: 'Arrastrá para rotar el teléfono · Tocá Email o LinkedIn en pantalla',
+    hintClosed: 'Arrastrá para rotar el teléfono · Tocá Email o LinkedIn en pantalla',
+    hintOpen: 'Arrastrá para rotar el teléfono · Tocá Email o LinkedIn en pantalla',
   },
 };
 
@@ -124,45 +128,62 @@ for (const key of SECTIONS) {
 }
 
 let activeSection = 'about';
+let panelOpen = false;
 let notebookViewSide = 'front';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // ============================================================================
-// CÁMARA FIJA DENTRO DE LA HABITACIÓN (RESPONSIVE DESKTOP / MÓVIL)
+// CÁMARA FIJA DENTRO DE LA HABITACIÓN (CENTRADA AL INICIO, DESPLAZADA AL ABRIR PANEL)
 // ============================================================================
-function getCameraLayout(aspect) {
+function getCameraLayout(aspect, isPanelOpen) {
   const isMobile = aspect < 0.88;
+
+  if (!isPanelOpen) {
+    return isMobile
+      ? {
+          camPos: new THREE.Vector3(0.0, 1.18, 2.55),
+          camLook: new THREE.Vector3(0.0, 1.12, 0.0),
+          fov: 48,
+          stagePos: new THREE.Vector3(0.0, 1.16, 0.22),
+        }
+      : {
+          camPos: new THREE.Vector3(0.0, 1.22, 2.22),
+          camLook: new THREE.Vector3(0.0, 1.15, 0.0),
+          fov: 42,
+          stagePos: new THREE.Vector3(0.0, 1.16, 0.26),
+        };
+  }
+
   if (isMobile) {
     return {
       camPos: new THREE.Vector3(0.0, 1.18, 2.38),
       camLook: new THREE.Vector3(0.0, 0.90, 0.0),
       fov: 48,
       stagePos: new THREE.Vector3(0.0, 1.24, 0.22),
-      shadowX: 0.0,
     };
   }
+
   return {
     camPos: new THREE.Vector3(0.0, 1.22, 2.26),
     camLook: new THREE.Vector3(0.28, 1.14, 0.0),
     fov: 42,
     stagePos: new THREE.Vector3(-0.08, 1.16, 0.24),
-    shadowX: -0.08,
   };
 }
 
-let layout = getCameraLayout(window.innerWidth / window.innerHeight);
+let layout = getCameraLayout(window.innerWidth / window.innerHeight, panelOpen);
 camera.fov = layout.fov;
 camera.position.copy(layout.camPos);
 camera.lookAt(layout.camLook);
 camera.updateProjectionMatrix();
 stageAnchor.position.copy(layout.stagePos);
-floorShadow.position.x = layout.shadowX;
+floorShadow.position.x = layout.stagePos.x;
 
 const camCurrentPos = layout.camPos.clone();
 const camCurrentLook = layout.camLook.clone();
 
 // ============================================================================
-// INTERACCIÓN 3D: ARRASTRAR PARA ROTAR EL OBJETO + CLICS EN CUBO Y TELÉFONO
+// INTERACCIÓN 3D: ARRASTRAR PARA ROTAR EL OBJETO + CLICS DIRECTOS
 // ============================================================================
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
@@ -171,8 +192,6 @@ const pointerNorm = { x: 0, y: 0, inside: false };
 const drag = {
   active: false,
   pointerId: null,
-  startX: 0,
-  startY: 0,
   lastX: 0,
   lastY: 0,
   moved: 0,
@@ -192,18 +211,17 @@ function hitTestPhoneAction(clientX, clientY) {
   return hits.length > 0 ? hits[0].object.userData.phoneAction : null;
 }
 
-function hitTestRubiks(clientX, clientY) {
-  if (activeSection !== 'skills') return false;
+function hitTestActiveObject(clientX, clientY) {
   updateNdc(clientX, clientY);
   raycaster.setFromCamera(ndc, camera);
-  return raycaster.intersectObject(rubiksObj.root, true).length > 0;
+  const activeHolder = itemStates[activeSection]?.holder;
+  if (!activeHolder) return false;
+  return raycaster.intersectObject(activeHolder, true).length > 0;
 }
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
   drag.active = true;
   drag.pointerId = e.pointerId;
-  drag.startX = e.clientX;
-  drag.startY = e.clientY;
   drag.lastX = e.clientX;
   drag.lastY = e.clientY;
   drag.moved = 0;
@@ -234,9 +252,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') {
     const phoneAct = hitTestPhoneAction(e.clientX, e.clientY);
     phoneObj.setHoveredAction(phoneAct);
-    if (phoneAct) {
-      renderer.domElement.style.cursor = 'pointer';
-    } else if (hitTestRubiks(e.clientX, e.clientY)) {
+    if (phoneAct || hitTestActiveObject(e.clientX, e.clientY)) {
       renderer.domElement.style.cursor = 'pointer';
     } else {
       renderer.domElement.style.cursor = 'grab';
@@ -250,18 +266,28 @@ function endDrag(e) {
   renderer.domElement.classList.remove('is-grabbing');
 
   if (drag.moved < 8 && e.clientX !== undefined) {
-    // Clic limpio sin arrastrar
-    if (activeSection === 'skills' && hitTestRubiks(e.clientX, e.clientY)) {
-      rubiksObj.twistRandom(0.26);
-      audio.playClick(640);
-    } else if (activeSection === 'contact') {
+    if (activeSection === 'contact') {
       const action = hitTestPhoneAction(e.clientX, e.clientY);
       if (action === 'linkedin') {
         audio.playClick(700);
         window.open(LINKEDIN_URL, '_blank', 'noopener,noreferrer');
-      } else if (action === 'mail') {
+        return;
+      }
+      if (action === 'mail') {
         audio.playClick(620);
+        setPanelOpen(true);
         setContactFormOpen(true);
+        return;
+      }
+    }
+
+    if (hitTestActiveObject(e.clientX, e.clientY)) {
+      if (activeSection === 'skills') {
+        rubiksObj.twistRandom(0.26);
+        audio.playClick(640);
+      }
+      if (!panelOpen) {
+        setPanelOpen(true);
       }
     }
   }
@@ -275,8 +301,10 @@ renderer.domElement.addEventListener('pointerleave', () => {
 });
 
 // ============================================================================
-// NAVEGACIÓN ENTRE SECCIONES (SOBRE MÍ · SKILLS · SERVICIOS · CONTACTO)
+// NAVEGACIÓN ENTRE SECCIONES Y ESTADO DEL PANEL
 // ============================================================================
+const detailPanel = document.getElementById('detail-panel');
+const closePanelBtn = document.getElementById('close-panel-btn');
 const dockBtns = [...document.querySelectorAll('.dock-btn[data-section]')];
 const panelCards = [...document.querySelectorAll('.detail-card[data-card]')];
 const hintEl = document.getElementById('room-hint');
@@ -287,6 +315,38 @@ const flipNotebookBtn = document.getElementById('flip-notebook-btn');
 const contactFormWrap = document.getElementById('contact-form-wrap');
 const openMailFormBtn = document.getElementById('open-mail-form-btn');
 const closeMailFormBtn = document.getElementById('close-mail-form-btn');
+
+function syncPanelUI() {
+  if (detailPanel) {
+    detailPanel.hidden = !panelOpen;
+  }
+
+  panelCards.forEach((card) => {
+    card.hidden = !panelOpen || card.dataset.card !== activeSection;
+  });
+
+  dockBtns.forEach((btn) => {
+    const match = panelOpen && btn.dataset.section === activeSection;
+    btn.classList.toggle('is-active', match);
+    btn.setAttribute('aria-pressed', String(match));
+  });
+
+  if (hintEl) {
+    const entry = SECTION_ITEMS[activeSection];
+    hintEl.textContent = panelOpen ? entry.hintOpen : entry.hintClosed;
+  }
+
+  layout = getCameraLayout(window.innerWidth / window.innerHeight, panelOpen);
+}
+
+function setPanelOpen(open, { silent = false } = {}) {
+  if (panelOpen === open) return;
+  panelOpen = open;
+  if (!silent) {
+    audio.playClick(open ? 600 : 440);
+  }
+  syncPanelUI();
+}
 
 function setContactFormOpen(open) {
   if (!contactFormWrap) return;
@@ -314,31 +374,55 @@ closeMailFormBtn?.addEventListener('click', () => {
   audio.playClick(460);
 });
 
-function setSection(sectionId, { silent = false, immediate = false } = {}) {
+closePanelBtn?.addEventListener('click', () => {
+  setPanelOpen(false);
+});
+
+function setSection(sectionId, { openPanel = true, silent = false, immediate = false } = {}) {
   if (!SECTIONS.includes(sectionId)) return;
+
+  // Si toca la misma sección estando abierta, cierra el panel dejando el objeto 3D centrado
+  if (!immediate && openPanel && panelOpen && activeSection === sectionId) {
+    setPanelOpen(false, { silent });
+    return;
+  }
+
   const changed = activeSection !== sectionId;
   activeSection = sectionId;
+  panelOpen = openPanel;
 
-  if (!silent && changed) {
+  if (!silent) {
     audio.playClick(580);
   }
 
-  // Reiniciar suavemente la orientación del elemento entrante para que siempre se vea bien encuadrado
-  const st = itemStates[sectionId];
-  const defRot = SECTION_ITEMS[sectionId].obj.defaultRotation;
-  st.targetRotX = defRot.x;
-  st.targetRotY = defRot.y;
-  st.velX = 0;
-  st.velY = 0;
-  if (sectionId === 'about') {
-    notebookViewSide = 'front';
-    if (flipNotebookBtn) flipNotebookBtn.textContent = 'Ver tapa con logo CQ ↻';
-  }
-  if (sectionId !== 'contact') {
-    setContactFormOpen(false);
+  if (changed || immediate) {
+    const st = itemStates[sectionId];
+    const defRot = SECTION_ITEMS[sectionId].obj.defaultRotation;
+    st.targetRotX = defRot.x;
+    st.targetRotY = defRot.y;
+    st.velX = 0;
+    st.velY = 0;
+    if (sectionId === 'about') {
+      notebookViewSide = 'front';
+      if (flipNotebookBtn) flipNotebookBtn.textContent = 'Ver tapa con logo CQ ↻';
+    }
+    if (sectionId !== 'contact') {
+      setContactFormOpen(false);
+    }
   }
 
+  syncPanelUI();
+
   if (immediate) {
+    camCurrentPos.copy(layout.camPos);
+    camCurrentLook.copy(layout.camLook);
+    camera.fov = layout.fov;
+    camera.position.copy(layout.camPos);
+    camera.lookAt(layout.camLook);
+    camera.updateProjectionMatrix();
+    stageAnchor.position.copy(layout.stagePos);
+    floorShadow.position.x = layout.stagePos.x;
+
     for (const key of SECTIONS) {
       const s = itemStates[key];
       const on = key === sectionId;
@@ -350,32 +434,18 @@ function setSection(sectionId, { silent = false, immediate = false } = {}) {
       s.holder.rotation.set(s.rotX, s.rotY, 0);
     }
   }
-
-  panelCards.forEach((card) => {
-    card.hidden = card.dataset.card !== sectionId;
-  });
-
-  dockBtns.forEach((btn) => {
-    const match = btn.dataset.section === sectionId;
-    btn.classList.toggle('is-active', match);
-    btn.setAttribute('aria-pressed', String(match));
-  });
-
-  if (hintEl) {
-    hintEl.textContent = SECTION_ITEMS[sectionId].hint;
-  }
 }
 
 dockBtns.forEach((btn) => {
-  btn.addEventListener('click', () => setSection(btn.dataset.section));
+  btn.addEventListener('click', () => setSection(btn.dataset.section, { openPanel: true }));
 });
 
 contactQuickBtn?.addEventListener('click', () => {
-  setSection('contact');
+  setSection('contact', { openPanel: true });
 });
 
 document.getElementById('about-contact-btn')?.addEventListener('click', () => {
-  setSection('contact');
+  setSection('contact', { openPanel: true });
   setContactFormOpen(true);
 });
 
@@ -392,7 +462,7 @@ flipNotebookBtn?.addEventListener('click', () => {
   audio.playClick(660);
 });
 
-// Atajos de teclado (1-4)
+// Atajos de teclado (1-4 y Escape)
 document.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') {
@@ -402,8 +472,10 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (e.key >= '1' && e.key <= '4') {
-    setSection(SECTIONS[Number(e.key) - 1]);
+  if (e.key === 'Escape' && panelOpen) {
+    setPanelOpen(false);
+  } else if (e.key >= '1' && e.key <= '4') {
+    setSection(SECTIONS[Number(e.key) - 1], { openPanel: true });
   }
 });
 
@@ -553,7 +625,7 @@ if (form) {
 }
 
 // ============================================================================
-// SOPORTE DE URL (?section=about|skills|services|contact&form=1&side=back)
+// ESTADO INICIAL: NOTEBOOK ABIERTA CENTRADA CON PANEL CERRADO (SALVO ?section=...)
 // ============================================================================
 {
   const params = new URLSearchParams(window.location.search);
@@ -568,23 +640,28 @@ if (form) {
     contact: 'contact',
     smartphone: 'contact',
   };
-  const initial = aliasMap[paramSection] || 'about';
-  setSection(initial, { silent: true, immediate: true });
-  if (initial === 'about' && params.get('side') === 'back') {
-    notebookViewSide = 'back';
-    const preset = notebookObj.setPresetAngle('back');
-    itemStates.about.rotX = itemStates.about.targetRotX = preset.x;
-    itemStates.about.rotY = itemStates.about.targetRotY = preset.y;
-    itemStates.about.holder.rotation.set(preset.x, preset.y, 0);
-  }
-  if (initial === 'contact' && params.get('form') === '1') {
-    setContactFormOpen(true);
+  if (paramSection && aliasMap[paramSection]) {
+    const initial = aliasMap[paramSection];
+    setSection(initial, { openPanel: true, silent: true, immediate: true });
+    if (initial === 'about' && params.get('side') === 'back') {
+      notebookViewSide = 'back';
+      const preset = notebookObj.setPresetAngle('back');
+      itemStates.about.rotX = itemStates.about.targetRotX = preset.x;
+      itemStates.about.rotY = itemStates.about.targetRotY = preset.y;
+      itemStates.about.holder.rotation.set(preset.x, preset.y, 0);
+    }
+    if (initial === 'contact' && params.get('form') === '1') {
+      setContactFormOpen(true);
+    }
+  } else {
+    // Al iniciar: muestra solo la habitación y la notebook centrada, sin abrir el panel
+    setSection('about', { openPanel: false, silent: true, immediate: true });
   }
 }
 
 window.addEventListener('resize', () => {
   const aspect = window.innerWidth / window.innerHeight;
-  layout = getCameraLayout(aspect);
+  layout = getCameraLayout(aspect, panelOpen);
   camera.aspect = aspect;
   camera.fov = layout.fov;
   camera.updateProjectionMatrix();
@@ -602,7 +679,6 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 
-  // Paralaje mínimo dentro de la habitación fija
   const allowMotion = !reducedMotion.matches;
   const px = allowMotion && pointerNorm.inside && !drag.active ? pointerNorm.x * 0.06 : 0;
   const py = allowMotion && pointerNorm.inside && !drag.active ? -pointerNorm.y * 0.03 : 0;
@@ -617,14 +693,12 @@ function animate() {
   camera.position.copy(camCurrentPos);
   camera.lookAt(camCurrentLook);
 
-  // Posición suave del escenario + levitación sutil
   const floatY = allowMotion ? Math.sin(elapsed * 1.45) * 0.016 : 0;
   stageAnchor.position.x += (layout.stagePos.x - stageAnchor.position.x) * camEase;
   stageAnchor.position.y += (layout.stagePos.y + floatY - stageAnchor.position.y) * camEase;
   stageAnchor.position.z += (layout.stagePos.z - stageAnchor.position.z) * camEase;
   floorShadow.position.x = stageAnchor.position.x;
 
-  // Transiciones de escala e inercia de rotación de cada elemento
   const swapEase = Math.min(1, dt * (allowMotion ? 9.5 : 24));
   const rotEase = Math.min(1, dt * 11);
 
@@ -642,7 +716,6 @@ function animate() {
     st.holder.visible = true;
     st.holder.scale.setScalar(st.scale);
 
-    // Inercia suave al soltar el arrastre
     if (isActive && !drag.active) {
       st.targetRotY += st.velY;
       st.targetRotX = Math.max(-0.95, Math.min(0.95, st.targetRotX + st.velX));

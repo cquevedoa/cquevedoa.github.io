@@ -261,6 +261,50 @@ a {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 24px 22px;
+  animation: panel-fade 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.detail-panel[hidden] {
+  display: none;
+}
+
+@keyframes panel-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.panel-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.panel-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.panel-close svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .detail-card {
@@ -292,6 +336,7 @@ a {
   text-transform: uppercase;
   color: var(--amber);
   margin-bottom: 10px;
+  padding-right: 36px;
 }
 
 .eyebrow-dot {

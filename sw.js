@@ -1,14 +1,14 @@
-const CACHE = 'cq-v9';
+const CACHE = 'cq-v10';
 const SHELL = [
   './',
   'index.html',
-  'css/styles.css',
-  'js/main.js',
-  'js/audio.js',
-  'js/scene/textures.js',
-  'js/scene/room.js',
-  'js/scene/objects.js',
-  'js/scene/rubiks.js',
+  'css/styles.css?v=10',
+  'js/main.js?v=10',
+  'js/audio.js?v=10',
+  'js/scene/textures.js?v=10',
+  'js/scene/room.js?v=10',
+  'js/scene/objects.js?v=10',
+  'js/scene/rubiks.js?v=10',
   'manifest.webmanifest',
   'fonts/ocraext.woff2',
   'img/icon.svg',
@@ -33,17 +33,25 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  if (req.mode === 'navigate') {
+  const url = new URL(req.url);
+  const isCode =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css');
+
+  // HTML, JS y CSS: siempre red primero para no mezclar código viejo con HTML nuevo
+  if (isCode) {
     e.respondWith(
       fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put('index.html', copy));
+        if (res.ok) caches.open(CACHE).then(c => c.put(req, res.clone()));
         return res;
-      }).catch(() => caches.match('index.html'))
+      }).catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined)))
     );
     return;
   }
 
+  // Fuentes e íconos estáticos: caché primero con actualización en segundo plano
   e.respondWith(
     caches.match(req).then(hit => {
       const net = fetch(req).then(res => {
