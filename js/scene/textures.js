@@ -384,16 +384,16 @@ export function createNotebookScreenTexture(maxAnisotropy = 8) {
 
   ctx.fillStyle = '#b4c7e0';
   ctx.font = '22px sans-serif';
-  ctx.fillText('Seguridad Electrónica · Control de Accesos', 330, 274);
+  ctx.fillText('Seguridad Electrónica · Consultoría IT', 330, 274);
   ctx.fillStyle = '#8fa9cc';
   ctx.font = '18px sans-serif';
-  ctx.fillText('Consultoría técnica orientada a soporte de sistemas', 330, 312);
+  ctx.fillText('Microinformática · CCTV IP · Control de Accesos', 330, 312);
 
   // 3 módulos inferiores
   const modules = [
-    { label: 'CONTROL DE ACCESOS', sub: 'Lectores · Controladoras · Integración', accent: '#5aa2ff' },
-    { label: 'SEGURIDAD ELECTRÓNICA', sub: 'Puesta en marcha · Diagnóstico', accent: '#e5a038' },
-    { label: 'SOPORTE DE SISTEMAS', sub: 'Redes · Incidencias · Documentación', accent: '#5aa2ff' },
+    { label: 'MICROINFORMÁTICA', sub: 'Puestos · Redes · Diagnóstico', accent: '#5aa2ff' },
+    { label: 'SEGURIDAD ELECTRÓNICA', sub: 'CCTV IP Hikvision · Accesos', accent: '#e5a038' },
+    { label: 'CONSULTORÍA IT', sub: 'Soporte · Mejora · Continuidad', accent: '#5aa2ff' },
   ];
   const cardW = 276;
   const gap = 26;

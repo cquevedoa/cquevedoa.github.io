@@ -3,7 +3,7 @@ import {
   createGridTextures,
   createFloorAOTexture,
   createWallAOTexture,
-} from './textures.js?v=10';
+} from './textures.js?v=11';
 
 // Habitación arquitectónica limpia en múltiplos exactos de TILE (0.40 m)
 export const ROOM_CONFIG = {

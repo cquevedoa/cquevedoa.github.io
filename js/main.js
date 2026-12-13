@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { createRoom } from './scene/room.js?v=10';
+import { createRoom } from './scene/room.js?v=11';
 import {
   createOpenNotebook,
   createTacticalBackpack,
   createInteractiveSmartphone,
-} from './scene/objects.js?v=10';
-import { createRubiksCube } from './scene/rubiks.js?v=10';
-import { createAmbientAudio } from './audio.js?v=10';
+} from './scene/objects.js?v=11';
+import { createRubiksCube } from './scene/rubiks.js?v=11';
+import { createAmbientAudio } from './audio.js?v=11';
 
 const LINKEDIN_URL = 'https://bit.ly/cquevedoa-in';
 
@@ -404,7 +404,7 @@ function setSection(sectionId, { openPanel = true, silent = false, immediate = f
     st.velY = 0;
     if (sectionId === 'about') {
       notebookViewSide = 'front';
-      if (flipNotebookBtn) flipNotebookBtn.textContent = 'Ver tapa con logo CQ ↻';
+      if (flipNotebookBtn) flipNotebookBtn.textContent = 'Ver tapa ↻';
     }
     if (sectionId !== 'contact') {
       setContactFormOpen(false);
@@ -458,7 +458,7 @@ flipNotebookBtn?.addEventListener('click', () => {
   st.velX = 0;
   st.velY = 0;
   flipNotebookBtn.textContent =
-    notebookViewSide === 'back' ? 'Ver pantalla abierta ↻' : 'Ver tapa con logo CQ ↻';
+    notebookViewSide === 'back' ? 'Ver pantalla ↻' : 'Ver tapa ↻';
   audio.playClick(660);
 });
 

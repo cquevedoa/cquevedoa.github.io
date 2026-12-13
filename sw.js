@@ -1,14 +1,14 @@
-const CACHE = 'cq-v10';
+const CACHE = 'cq-v11';
 const SHELL = [
   './',
   'index.html',
-  'css/styles.css?v=10',
-  'js/main.js?v=10',
-  'js/audio.js?v=10',
-  'js/scene/textures.js?v=10',
-  'js/scene/room.js?v=10',
-  'js/scene/objects.js?v=10',
-  'js/scene/rubiks.js?v=10',
+  'css/styles.css?v=11',
+  'js/main.js?v=11',
+  'js/audio.js?v=11',
+  'js/scene/textures.js?v=11',
+  'js/scene/room.js?v=11',
+  'js/scene/objects.js?v=11',
+  'js/scene/rubiks.js?v=11',
   'manifest.webmanifest',
   'fonts/ocraext.woff2',
   'img/icon.svg',
