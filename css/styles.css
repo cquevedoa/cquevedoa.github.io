@@ -1,0 +1,176 @@
+:root {
+  --bg: #ffffff;
+  --text: #16171a;
+  --text-muted: #686e7a;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-hover: rgba(242, 244, 248, 0.96);
+  --border: rgba(20, 20, 22, 0.1);
+  --active-bg: #1d2e4c;
+  --active-text: #ffffff;
+  --logo-stroke: #394450;
+  --shadow: 0 8px 28px rgba(17, 23, 38, 0.08);
+}
+
+:root[data-theme="dark"] {
+  --bg: #12151d;
+  --text: #f3f4f8;
+  --text-muted: #939cad;
+  --surface: rgba(24, 29, 41, 0.84);
+  --surface-hover: rgba(36, 43, 60, 0.95);
+  --border: rgba(255, 255, 255, 0.1);
+  --active-bg: #c89e45;
+  --active-text: #141416;
+  --logo-stroke: #ffffff;
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hud-top {
+  position: fixed;
+  top: 24px;
+  left: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-logo {
+  height: 36px;
+  width: auto;
+  flex-shrink: 0;
+  display: block;
+}
+
+.hud-logo-frame {
+  fill: none;
+  stroke: var(--logo-stroke);
+  stroke-miterlimit: 22.9256;
+  transition: stroke 0.28s ease;
+}
+
+.hud-logo-frame--screen {
+  stroke-width: 45;
+}
+
+.hud-logo-frame--base {
+  stroke-width: 40;
+}
+
+.hud-logo-mark {
+  fill: #005fbf;
+  fill-rule: nonzero;
+}
+
+.hud-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.hud-subtitle {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 24px;
+  right: 28px;
+  width: 38px;
+  height: 38px;
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-hover);
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.theme-toggle.is-active {
+  background: var(--active-bg);
+  color: var(--active-text);
+  border-color: transparent;
+}
+
+.theme-toggle svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 600px) {
+  .hud-top {
+    top: 16px;
+    left: 16px;
+    gap: 10px;
+  }
+
+  .hud-logo {
+    height: 32px;
+  }
+
+  .theme-toggle {
+    top: 16px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+  }
+}
