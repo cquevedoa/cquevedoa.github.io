@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createPixelCharacter } from './character.js';
 import { SPRITE_HEIGHT } from './pixelArtData.js';
+import { OUTFITS, getOutfitIndexForDate } from './outfits.js';
 
 const container = document.getElementById('canvas-container');
 
@@ -42,16 +43,32 @@ updateCameraProjection();
 const character = createPixelCharacter();
 scene.add(character.group);
 
+// Automatic monthly outfit selection (21st of previous month through 20th)
+const params = new URLSearchParams(window.location.search);
+let activeOutfitIndex = getOutfitIndexForDate();
+
+const paramOutfit = params.get('outfit')?.toLowerCase();
+const paramMonth = parseInt(params.get('month'), 10);
+if (paramOutfit) {
+  const idx = OUTFITS.findIndex((o) => o.id === paramOutfit);
+  if (idx >= 0) activeOutfitIndex = idx;
+} else if (!Number.isNaN(paramMonth)) {
+  const idx = OUTFITS.findIndex((o) => o.month === paramMonth);
+  if (idx >= 0) activeOutfitIndex = idx;
+}
+
+character.applyOutfit(OUTFITS[activeOutfitIndex]);
+
 // Subtle entrance animation
 let introProgress = 0;
 character.group.scale.setScalar(0.95);
 
-// Theme toggle (crisp white matching the illustration by default, or dark studio)
+// Theme toggle (light = photochromic tinted lenses, dark = clear transparent lenses)
 let isDark = false;
-function applyTheme(dark) {
+function applyTheme(dark, instant = false) {
   isDark = dark;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  character.setDarkMode(dark);
+  character.setDarkMode(dark, instant);
 }
 
 // Accurate world-space pointer tracking for 360° eye gaze
@@ -82,9 +99,8 @@ themeBtn?.addEventListener('click', () => {
 });
 
 // Optional URL param (?theme=dark)
-const params = new URLSearchParams(window.location.search);
 if (params.get('theme') === 'dark') {
-  applyTheme(true);
+  applyTheme(true, true);
   themeBtn?.classList.add('is-active');
   themeBtn?.setAttribute('aria-pressed', 'true');
 }
