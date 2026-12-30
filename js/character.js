@@ -11,6 +11,8 @@ const COLOR_PUPIL_DARK = new THREE.Color(PALETTE.a);
 const COLOR_PUPIL_MID = new THREE.Color(PALETTE.b);
 const COLOR_TINTED_GLINT = new THREE.Color(PALETTE.p);
 const COLOR_CLEAR_GLINT = new THREE.Color('#e8f0f8');
+const COLOR_LIGHT_AMBIENT = new THREE.Color('#ffffff');
+const COLOR_DARK_AMBIENT = new THREE.Color('#b8c3d9');
 
 // Exact eye sockets behind the photochromic glasses in sprite coordinates (top-left origin).
 // Both eyes are 10px wide with a 4px pupil so horizontal shifts [-3..+3] stay perfectly parallel.
@@ -215,6 +217,7 @@ export function createPixelCharacter() {
     state.targetLensTint = dark ? 0 : 1;
     if (instant) {
       state.lensTint = state.targetLensTint;
+      charMat.color.copy(COLOR_DARK_AMBIENT).lerp(COLOR_LIGHT_AMBIENT, state.lensTint);
     }
   }
 
@@ -425,12 +428,13 @@ export function createPixelCharacter() {
     state.time += safeDt;
     const t = state.time;
 
-    // Smooth photochromic lens fade (~0.35s, matching CSS theme transition)
+    // Smooth photochromic lens fade + ambient night-shadow dimming (~0.35s, matching CSS theme transition)
     if (Math.abs(state.lensTint - state.targetLensTint) > 0.002) {
       state.lensTint = THREE.MathUtils.lerp(state.lensTint, state.targetLensTint, Math.min(1, safeDt * 9));
     } else if (state.lensTint !== state.targetLensTint) {
       state.lensTint = state.targetLensTint;
     }
+    charMat.color.copy(COLOR_DARK_AMBIENT).lerp(COLOR_LIGHT_AMBIENT, state.lensTint);
 
     // Smoothly track gaze toward pointer so fast movements step naturally through pixels
     const follow = Math.min(1, safeDt * 18);
